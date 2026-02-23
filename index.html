@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 OOPS PHP - Student Management System</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark:    #0d0f14;
+            --bg-card:    #151820;
+            --bg-input:   #1c1f2a;
+            --accent:     #6366f1;
+            --accent-2:   #8b5cf6;
+            --accent-glow:#6366f130;
+            --success:    #10b981;
+            --warning:    #f59e0b;
+            --danger:     #ef4444;
+            --text:       #e2e8f0;
+            --text-muted: #64748b;
+            --border:     #1e2235;
+            --pill-a:     #10b981;
+            --pill-b:     #3b82f6;
+            --pill-c:     #f59e0b;
+            --pill-d:     #ef4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar-custom {
+            background: rgba(13,15,20,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-brand-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-pill {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .nav-pill.active, .nav-pill:hover {
+            background: var(--accent-glow);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ===== TABS ===== */
+        .tab-content { padding-top: 0; }
+        .oops-tab { display: none; }
+        .oops-tab.active { display: block; }
+
+        /* ===== STAT CARDS ===== */
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent);
+        }
+        .stat-label { color: var(--text-muted); font-size: 0.85rem; }
+        .stat-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2.5rem;
+            opacity: 0.1;
+        }
+
+        /* ===== CARDS ===== */
+        .oops-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .oops-card-header {
+            background: var(--bg-input);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .oops-card-header h6 {
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .oops-card-body { padding: 20px; }
+
+        /* ===== TABLE ===== */
+        .oops-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        .oops-table thead tr {
+            background: var(--bg-input);
+        }
+        .oops-table th {
+            padding: 12px 16px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        .oops-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #1a1d26;
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+        .oops-table tbody tr { transition: background 0.15s; }
+        .oops-table tbody tr:hover { background: #161923; }
+        .oops-table tbody tr:last-child td { border-bottom: none; }
+
+        /* ===== BADGES ===== */
+        .grade-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+        .grade-A { background: #10b98120; color: var(--pill-a); }
+        .grade-B { background: #3b82f620; color: var(--pill-b); }
+        .grade-C { background: #f59e0b20; color: var(--pill-c); }
+        .grade-D, .grade-F { background: #ef444420; color: var(--pill-d); }
+
+        .method-badge {
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .method-upi        { background: #6366f120; color: var(--accent); }
+        .method-card       { background: #3b82f620; color: #3b82f6; }
+        .method-cash       { background: #10b98120; color: var(--success); }
+        .method-netbanking { background: #f59e0b20; color: var(--warning); }
+
+        /* ===== FEES PROGRESS ===== */
+        .fees-bar-wrap { min-width: 100px; }
+        .fees-bar-bg {
+            height: 6px;
+            background: var(--bg-input);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .fees-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            transition: width 0.6s ease;
+        }
+        .fees-bar-fill.warning { background: linear-gradient(90deg, var(--warning), #f97316); }
+        .fees-bar-fill.danger  { background: linear-gradient(90deg, var(--danger), #f97316); }
+        .fees-pct { font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; }
+
+        /* ===== ACTION BUTTONS ===== */
+        .btn-action {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        .btn-action:hover { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+        .btn-action.danger:hover { background: #ef444420; border-color: var(--danger); color: var(--danger); }
+        .btn-action.success:hover { background: #10b98120; border-color: var(--success); color: var(--success); }
+
+        /* ===== FORM INPUTS ===== */
+        .oops-input, .oops-select {
+            background: var(--bg-input) !important;
+            border: 1px solid var(--border) !important;
+            color: var(--text) !important;
+            border-radius: 10px !important;
+            padding: 10px 14px !important;
+            font-size: 0.9rem !important;
+            transition: border-color 0.2s !important;
+            width: 100%;
+        }
+        .oops-input:focus, .oops-select:focus {
+            border-color: var(--accent) !important;
+            box-shadow: 0 0 0 3px var(--accent-glow) !important;
+            outline: none !important;
+        }
+        .oops-input::placeholder { color: var(--text-muted) !important; }
+        .oops-select option { background: var(--bg-input); color: var(--text); }
+        label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* ===== BTN PRIMARY ===== */
+        .btn-oops {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-oops:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-oops:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-oops-outline {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-oops-outline:hover { background: var(--accent-glow); }
+
+        /* ===== MODAL ===== */
+        .oops-modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .oops-modal-overlay.show { display: flex; }
+        .oops-modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .oops-modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .oops-modal-body { padding: 24px; }
+        .oops-modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* ===== TOAST NOTIFICATION ===== */
+        #toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .oops-toast {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 20px;
+            min-width: 280px;
+            max-width: 380px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+        }
+        .oops-toast.success { border-left: 3px solid var(--success); }
+        .oops-toast.error   { border-left: 3px solid var(--danger); }
+        .oops-toast.info    { border-left: 3px solid var(--accent); }
+        .toast-icon { font-size: 1.2rem; flex-shrink: 0; }
+        .toast-msg  { font-size: 0.88rem; line-height: 1.4; }
+        @keyframes slideIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* ===== OOPS CONCEPT BADGES ===== */
+        .concept-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .tag-encapsulation { background: #6366f120; color: var(--accent); }
+        .tag-abstraction   { background: #8b5cf620; color: var(--accent-2); }
+        .tag-inheritance   { background: #10b98120; color: var(--success); }
+        .tag-polymorphism  { background: #f59e0b20; color: var(--warning); }
+
+        /* ===== CONCEPT SIDEBAR ===== */
+        .concept-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+        }
+        .concept-item {
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .concept-item:hover { border-color: var(--accent); background: var(--bg-input); }
+        .concept-item.active { border-color: var(--accent); background: var(--accent-glow); }
+        .concept-item h6 { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+        .concept-item p  { font-size: 0.8rem; color: var(--text-muted); margin: 0; }
+        .concept-code {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            line-height: 1.7;
+            color: #a5b4fc;
+            overflow-x: auto;
+            white-space: pre;
+        }
+        .code-keyword  { color: #f472b6; }
+        .code-class    { color: #34d399; }
+        .code-comment  { color: #4b5563; font-style: italic; }
+        .code-string   { color: #fbbf24; }
+        .code-method   { color: #60a5fa; }
+
+        /* ===== LOADING ===== */
+        .loading-row td {
+            text-align: center;
+            padding: 40px !important;
+            color: var(--text-muted);
+        }
+        .spinner {
+            display: inline-block;
+            width: 20px; height: 20px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state i { font-size: 3rem; opacity: 0.3; margin-bottom: 12px; }
+
+        /* ===== SEARCH ===== */
+        .search-wrap { position: relative; }
+        .search-wrap i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .search-wrap .oops-input { padding-left: 36px !important; }
+
+        /* ===== PAYMENT METHODS ===== */
+        .payment-method-btn {
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-muted);
+        }
+        .payment-method-btn:hover,
+        .payment-method-btn.selected {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+            color: var(--text);
+        }
+        .payment-method-btn i { font-size: 1.5rem; display: block; margin-bottom: 6px; }
+        .payment-method-btn span { font-size: 0.8rem; font-weight: 600; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+<!-- ====== NAVBAR ====== -->
+<nav class="navbar-custom">
+    <div class="container-fluid px-4">
+        <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-3">
+                <span style="font-size:1.5rem;">🎓</span>
+                <span class="navbar-brand-text">OOPS PHP Project</span>
+                <span style="font-size:0.75rem;color:var(--text-muted);font-family:'JetBrains Mono'">Student Management System</span>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="nav-pill active" id="tab-dashboard" onclick="showTab('dashboard')">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                <a class="nav-pill" id="tab-students" onclick="showTab('students')">
+                    <i class="bi bi-people-fill"></i> Students
+                </a>
+                <a class="nav-pill" id="tab-payment" onclick="showTab('payment')">
+                    <i class="bi bi-credit-card-2-front-fill"></i> Payment
+                </a>
+                <a class="nav-pill" id="tab-concepts" onclick="showTab('concepts')">
+                    <i class="bi bi-code-square"></i> OOPS Code
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ====== TOAST CONTAINER ====== -->
+<div id="toast-container"></div>
+
+<!-- ====== MAIN CONTENT ====== -->
+<div class="container-fluid px-4 py-4">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <div id="tab-dashboard" class="oops-tab active">
+
+        <!-- Header -->
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h4 class="fw-bold mb-1">Dashboard</h4>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin:0">
+                    OOPS ke 4 pillars is project mein kahan use ho rahe hain
+                </p>
+            </div>
+        </div>
+
+        <!-- OOPS Pillar Badges Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="stat-card" style="border-top:3px solid var(--accent)">
+                    <div class="concept-tag tag-encapsulation mb-2">🔒 Encapsulation</div>
+                    <div class="stat-number" id="stat-total">--</div>
+                    <div class="stat-label">Total Students</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);margin-top:6px">Private $conn + validate()</div>
+                    <div class="stat-icon"><i class="bi bi-people"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card" style="border-top:3px solid var(--success)">
+                    <div class="concept-tag tag-inheritance mb-2">🔗 Inheritance</div>
+                    <div class="stat-number" id="stat-active">--</div>
+                    <div class="stat-label">Active Students</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);margin-top:6px">Student extends BaseModel</div>
+                    <div class="stat-icon"><i class="bi bi-person-check"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card" style="border-top:3px solid var(--warning)">
+                    <div class="concept-tag tag-abstraction mb-2">🎭 Abstraction</div>
+                    <div class="stat-number" id="stat-collected">--</div>
+                    <div class="stat-label">Fees Collected (₹)</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);margin-top:6px">Hidden SQL, simple API</div>
+                    <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card" style="border-top:3px solid #f472b6">
+                    <div class="concept-tag tag-polymorphism mb-2">🎨 Polymorphism</div>
+                    <div class="stat-number" id="stat-pending">--</div>
+                    <div class="stat-label">Fees Pending (₹)</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);margin-top:6px">UPI/Card/Cash - same method</div>
+                    <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Summary Table -->
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <div class="oops-card">
+                    <div class="oops-card-header">
+                        <h6><i class="bi bi-table"></i> Recent Students</h6>
+                        <button class="btn-oops-outline" onclick="showTab('students')">View All</button>
+                    </div>
+                    <div class="oops-card-body p-0">
+                        <table class="oops-table" id="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Course</th>
+                                    <th>Grade</th>
+                                    <th>Fees</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-tbody">
+                                <tr class="loading-row"><td colspan="5"><div class="spinner"></div> Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <!-- Grade Distribution -->
+                <div class="oops-card">
+                    <div class="oops-card-header">
+                        <h6><i class="bi bi-bar-chart-fill"></i> Grade Distribution</h6>
+                    </div>
+                    <div class="oops-card-body" id="grade-chart">
+                        <div class="text-center" style="color:var(--text-muted)"><div class="spinner"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 2: STUDENTS ==================== -->
+    <div id="tab-students" class="oops-tab">
+
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h4 class="fw-bold mb-1">Students</h4>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin:0">
+                    <span class="concept-tag tag-encapsulation">Encapsulation</span>&nbsp;
+                    <span class="concept-tag tag-inheritance">Inheritance</span>&nbsp;
+                    CRUD operations
+                </p>
+            </div>
+            <button class="btn-oops" onclick="openAddModal()">
+                <i class="bi bi-plus-lg"></i> Add Student
+            </button>
+        </div>
+
+        <!-- Search + Filter -->
+        <div class="row g-2 mb-3">
+            <div class="col-md-6">
+                <div class="search-wrap">
+                    <i class="bi bi-search"></i>
+                    <input type="text" class="oops-input" id="search-input" placeholder="Student naam se dhundo...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select class="oops-select" id="filter-grade">
+                    <option value="">All Grades</option>
+                    <option>A</option><option>B</option>
+                    <option>C</option><option>D</option><option>F</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button class="btn-oops w-100" onclick="loadStudents()">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Students Table -->
+        <div class="oops-card">
+            <div class="oops-card-body p-0">
+                <table class="oops-table">
+                    <thead>
+                        <tr>
+                            <th>#ID</th>
+                            <th>Name & Email</th>
+                            <th>Course</th>
+                            <th>Grade</th>
+                            <th>Fees Progress</th>
+                            <th>Payments</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-tbody">
+                        <tr class="loading-row">
+                            <td colspan="7"><div class="spinner"></div> Loading students...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 3: PAYMENT ==================== -->
+    <div id="tab-payment" class="oops-tab">
+
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h4 class="fw-bold mb-1">Payment System</h4>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin:0">
+                    <span class="concept-tag tag-polymorphism">🎨 Polymorphism</span>&nbsp;
+                    Same processPayment() - alag behavior
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <!-- Payment Form -->
+            <div class="col-lg-6">
+                <div class="oops-card">
+                    <div class="oops-card-header">
+                        <h6><i class="bi bi-credit-card-fill"></i> Process Payment</h6>
+                        <span class="concept-tag tag-polymorphism">Polymorphism Demo</span>
+                    </div>
+                    <div class="oops-card-body">
+
+                        <!-- Polymorphism Explanation -->
+                        <div style="background:var(--accent-glow);border:1px solid var(--accent);border-radius:10px;padding:14px;margin-bottom:20px;font-size:0.82rem">
+                            <strong style="color:var(--accent)">💡 Polymorphism yahan kaise hai?</strong><br>
+                            <code style="color:var(--text-muted);font-size:0.78rem">$payment->processPayment($id, $amount)</code><br>
+                            Ek hi function call! UPI select karo to UPI logic, Card to Card logic. 
+                            <strong>Same naam, alag kaam!</strong>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Student Select Karo</label>
+                            <select class="oops-select" id="pay-student-id">
+                                <option value="">-- Student choose karo --</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Payment Method (Polymorphism!)</label>
+                            <div class="row g-2" id="payment-methods">
+                                <div class="col-3">
+                                    <div class="payment-method-btn selected" data-method="upi" onclick="selectMethod('upi', this)">
+                                        <i class="bi bi-phone-fill"></i>
+                                        <span>UPI</span>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="payment-method-btn" data-method="card" onclick="selectMethod('card', this)">
+                                        <i class="bi bi-credit-card-fill"></i>
+                                        <span>Card</span>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="payment-method-btn" data-method="cash" onclick="selectMethod('cash', this)">
+                                        <i class="bi bi-cash-coin"></i>
+                                        <span>Cash</span>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="payment-method-btn" data-method="netbanking" onclick="selectMethod('netbanking', this)">
+                                        <i class="bi bi-bank2"></i>
+                                        <span>Net Banking</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="hidden" id="selected-method" value="upi">
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Amount (₹)</label>
+                            <input type="number" class="oops-input" id="pay-amount" placeholder="Payment amount daalo" min="100">
+                        </div>
+
+                        <button class="btn-oops w-100" id="pay-btn" onclick="processPayment()">
+                            <i class="bi bi-shield-check"></i> Process Payment
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment History -->
+            <div class="col-lg-6">
+                <div class="oops-card">
+                    <div class="oops-card-header">
+                        <h6><i class="bi bi-clock-history"></i> Payment History</h6>
+                        <button class="btn-oops-outline" onclick="loadPaymentHistory()">Refresh</button>
+                    </div>
+                    <div class="oops-card-body p-0">
+                        <table class="oops-table">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Method</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payment-history-tbody">
+                                <tr class="loading-row"><td colspan="4"><div class="spinner"></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 4: OOPS CONCEPTS ==================== -->
+    <div id="tab-concepts" class="oops-tab">
+
+        <div class="mb-4">
+            <h4 class="fw-bold mb-1">OOPS Concepts - Code Dekho</h4>
+            <p style="color:var(--text-muted);font-size:0.85rem;margin:0">
+                Is project mein OOPS kaise implement hua hai - concept click karo
+            </p>
+        </div>
+
+        <div class="row g-3">
+            <!-- Concept List -->
+            <div class="col-lg-4">
+                <div class="concept-panel">
+                    <div class="concept-item active" id="ci-encap" onclick="showConcept('encapsulation')">
+                        <div class="concept-tag tag-encapsulation mb-2">1️⃣ Encapsulation</div>
+                        <h6>Data ko box mein band karo</h6>
+                        <p>Private variables, getters/setters. Bahar se direct access nahi!</p>
+                    </div>
+                    <div class="concept-item" id="ci-abstr" onclick="showConcept('abstraction')">
+                        <div class="concept-tag tag-abstraction mb-2">2️⃣ Abstraction</div>
+                        <h6>Complexity chhupaao</h6>
+                        <p>User ko sirf simple methods dikhte hain. SQL andar hidden hai.</p>
+                    </div>
+                    <div class="concept-item" id="ci-inher" onclick="showConcept('inheritance')">
+                        <div class="concept-tag tag-inheritance mb-2">3️⃣ Inheritance</div>
+                        <h6>Parent ka code free milta hai</h6>
+                        <p>Student aur Payment dono BaseModel se extend karte hain.</p>
+                    </div>
+                    <div class="concept-item" id="ci-polym" onclick="showConcept('polymorphism')">
+                        <div class="concept-tag tag-polymorphism mb-2">4️⃣ Polymorphism</div>
+                        <h6>Same naam, alag kaam</h6>
+                        <p>processPayment() - UPI, Card, Cash sab alag behavior!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code Display -->
+            <div class="col-lg-8">
+                <div class="oops-card">
+                    <div class="oops-card-header">
+                        <h6 id="concept-title">🔒 Encapsulation - is project mein</h6>
+                    </div>
+                    <div class="oops-card-body">
+                        <div id="concept-explanation" style="margin-bottom:16px;font-size:0.88rem;line-height:1.7;color:var(--text-muted)"></div>
+                        <div class="concept-code" id="concept-code"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /container -->
+
+<!-- ====== STUDENT MODAL ====== -->
+<div class="oops-modal-overlay" id="student-modal">
+    <div class="oops-modal">
+        <div class="oops-modal-header">
+            <h5 id="modal-title" class="fw-bold" style="margin:0">Add Student</h5>
+            <button onclick="closeModal()" style="background:none;border:none;color:var(--text-muted);font-size:1.3rem;cursor:pointer">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="oops-modal-body">
+            <input type="hidden" id="student-id">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label>Full Name *</label>
+                    <input type="text" class="oops-input" id="f-name" placeholder="Student ka naam">
+                </div>
+                <div class="col-12">
+                    <label>Email *</label>
+                    <input type="email" class="oops-input" id="f-email" placeholder="email@example.com">
+                </div>
+                <div class="col-md-6">
+                    <label>Course *</label>
+                    <input type="text" class="oops-input" id="f-course" placeholder="e.g. PHP + OOPS">
+                </div>
+                <div class="col-md-6">
+                    <label>Grade *</label>
+                    <select class="oops-select" id="f-grade">
+                        <option value="A">A - Excellent</option>
+                        <option value="B">B - Good</option>
+                        <option value="C" selected>C - Average</option>
+                        <option value="D">D - Below Average</option>
+                        <option value="F">F - Fail</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label>Fees Paid (₹)</label>
+                    <input type="number" class="oops-input" id="f-fees-paid" placeholder="0" value="0">
+                </div>
+                <div class="col-md-6">
+                    <label>Total Fees (₹)</label>
+                    <input type="number" class="oops-input" id="f-total-fees" placeholder="50000" value="50000">
+                </div>
+            </div>
+            <div id="modal-errors" class="mt-3" style="display:none"></div>
+        </div>
+        <div class="oops-modal-footer">
+            <button class="btn-oops-outline" onclick="closeModal()">Cancel</button>
+            <button class="btn-oops" id="modal-save-btn" onclick="saveStudent()">
+                <i class="bi bi-check-lg"></i> Save Student
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ====== SCRIPTS ====== -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+
+// =============================================
+// 🔧 CONFIGURATION
+// =============================================
+const API = {
+    student: 'ajax/student_handler.php',
+    payment: 'ajax/payment_handler.php'
+};
+
+// =============================================
+// 🎯 TAB NAVIGATION
+// =============================================
+function showTab(tabName) {
+    // Sab tabs hide karo
+    document.querySelectorAll('.oops-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-pill').forEach(n => n.classList.remove('active'));
+
+    // Selected tab show karo
+    const tabEl = document.getElementById('tab-' + tabName);
+    if (tabEl) tabEl.classList.add('active');
+
+    const navEl = document.getElementById('tab-' + tabName);
+    document.querySelector(`[id="tab-${tabName}"]`)?.classList.add('active');
+    document.querySelector(`[onclick="showTab('${tabName}')"]`)?.classList.add('active');
+
+    // Tab-specific load
+    if (tabName === 'students') loadStudents();
+    if (tabName === 'payment') { loadStudentDropdown(); loadPaymentHistory(); }
+    if (tabName === 'concepts') showConcept('encapsulation');
+    if (tabName === 'dashboard') loadDashboard();
+}
+
+// =============================================
+// 📊 DASHBOARD LOAD
+// =============================================
+function loadDashboard() {
+    // Stats load karo
+    $.get(API.student, { action: 'get_stats' }, function(res) {
+        if (!res.success) return;
+        const d = res.data;
+        $('#stat-total').text(d.total);
+        $('#stat-active').text(d.active);
+        $('#stat-collected').text('₹' + formatNum(d.fees_collected));
+        $('#stat-pending').text('₹' + formatNum(d.fees_pending));
+
+        // Grade chart
+        let chartHtml = '';
+        const colors = { A:'var(--success)', B:'#3b82f6', C:'var(--warning)', D:'var(--danger)', F:'#9ca3af' };
+        if (d.grades) {
+            d.grades.forEach(g => {
+                const pct = Math.round((g.count / d.total) * 100);
+                chartHtml += `
+                <div style="margin-bottom:12px">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                        <span style="font-size:0.85rem">Grade ${g.grade}</span>
+                        <span style="font-size:0.85rem;color:var(--text-muted)">${g.count} students (${pct}%)</span>
+                    </div>
+                    <div class="fees-bar-bg"><div class="fees-bar-fill" style="width:${pct}%;background:${colors[g.grade]||'var(--accent)'}"></div></div>
+                </div>`;
+            });
+        }
+        $('#grade-chart').html(chartHtml);
+    });
+
+    // Recent students
+    $.get(API.student, { action: 'get_all' }, function(res) {
+        if (!res.success) return;
+        let html = '';
+        const recent = res.data.slice(0, 5);
+        if (!recent.length) {
+            html = '<tr class="loading-row"><td colspan="5"><div class="empty-state"><i class="bi bi-people"></i><br>Koi student nahi</div></td></tr>';
+        } else {
+            recent.forEach(s => {
+                const pct = s.total_fees > 0 ? Math.round((s.fees_paid / s.total_fees) * 100) : 0;
+                html += `
+                <tr>
+                    <td><strong>${esc(s.name)}</strong></td>
+                    <td style="color:var(--text-muted);font-size:0.85rem">${esc(s.course)}</td>
+                    <td><span class="grade-badge grade-${s.grade}">${s.grade}</span></td>
+                    <td>
+                        <div class="fees-bar-wrap">
+                            <div class="fees-bar-bg">
+                                <div class="fees-bar-fill ${pct < 50 ? 'danger' : pct < 75 ? 'warning' : ''}" style="width:${pct}%"></div>
+                            </div>
+                            <div class="fees-pct">${pct}% paid</div>
+                        </div>
+                    </td>
+                    <td>
+                        <button class="btn-action" onclick="openEditModal(${s.id})" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                    </td>
+                </tr>`;
+            });
+        }
+        $('#dashboard-tbody').html(html);
+    });
+}
+
+// =============================================
+// 👨‍🎓 STUDENTS CRUD
+// =============================================
+function loadStudents() {
+    $('#students-tbody').html('<tr class="loading-row"><td colspan="7"><div class="spinner"></div> Loading...</td></tr>');
+
+    $.get(API.student, { action: 'get_all' }, function(res) {
+        if (!res.success) {
+            toast('Students load nahi hue!', 'error');
+            return;
+        }
+
+        let data = res.data;
+
+        // Grade filter
+        const gradeFilter = $('#filter-grade').val();
+        if (gradeFilter) data = data.filter(s => s.grade === gradeFilter);
+
+        // Search filter
+        const search = $('#search-input').val().toLowerCase();
+        if (search) data = data.filter(s =>
+            s.name.toLowerCase().includes(search) ||
+            s.email.toLowerCase().includes(search) ||
+            s.course.toLowerCase().includes(search)
+        );
+
+        if (!data.length) {
+            $('#students-tbody').html(`
+                <tr><td colspan="7">
+                    <div class="empty-state">
+                        <i class="bi bi-people"></i>
+                        <p>Koi student nahi mila</p>
+                    </div>
+                </td></tr>`);
+            return;
+        }
+
+        let html = '';
+        data.forEach(s => {
+            const pct = s.total_fees > 0 ? Math.round((s.fees_paid / s.total_fees) * 100) : 0;
+            const barClass = pct >= 80 ? '' : pct >= 50 ? 'warning' : 'danger';
+            html += `
+            <tr>
+                <td style="font-family:'JetBrains Mono';color:var(--text-muted);font-size:0.8rem">#${s.id}</td>
+                <td>
+                    <div style="font-weight:600">${esc(s.name)}</div>
+                    <div style="font-size:0.8rem;color:var(--text-muted)">${esc(s.email)}</div>
+                </td>
+                <td style="font-size:0.88rem">${esc(s.course)}</td>
+                <td><span class="grade-badge grade-${s.grade}">${s.grade}</span></td>
+                <td>
+                    <div class="fees-bar-wrap" style="min-width:120px">
+                        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                            <span style="font-size:0.75rem">₹${formatNum(s.fees_paid)}</span>
+                            <span style="font-size:0.75rem;color:var(--text-muted)">/ ₹${formatNum(s.total_fees)}</span>
+                        </div>
+                        <div class="fees-bar-bg">
+                            <div class="fees-bar-fill ${barClass}" style="width:${pct}%"></div>
+                        </div>
+                        <div class="fees-pct">${pct}% paid</div>
+                    </div>
+                </td>
+                <td>
+                    <span style="font-size:0.8rem;color:var(--text-muted)">${s.payment_count || 0} payments</span>
+                </td>
+                <td>
+                    <div style="display:flex;gap:4px">
+                        <button class="btn-action" onclick="openEditModal(${s.id})" title="Edit">
+                            <i class="bi bi-pencil-fill"></i>
+                        </button>
+                        <button class="btn-action success" onclick="showTab('payment');setPayStudent(${s.id})" title="Add Payment">
+                            <i class="bi bi-cash-coin"></i>
+                        </button>
+                        <button class="btn-action danger" onclick="deleteStudent(${s.id}, '${esc(s.name)}')" title="Delete">
+                            <i class="bi bi-trash-fill"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>`;
+        });
+
+        $('#students-tbody').html(html);
+    });
+}
+
+// Add Student Modal
+function openAddModal() {
+    $('#modal-title').text('Add New Student');
+    $('#student-id').val('');
+    $('#f-name,#f-email,#f-course').val('');
+    $('#f-grade').val('C');
+    $('#f-fees-paid').val('0');
+    $('#f-total-fees').val('50000');
+    $('#modal-errors').hide();
+    $('#student-modal').addClass('show');
+}
+
+// Edit Student Modal
+function openEditModal(id) {
+    $.get(API.student, { action: 'get_one', id: id }, function(res) {
+        if (!res.success) { toast('Student nahi mila!', 'error'); return; }
+        const s = res.data;
+        $('#modal-title').text('Edit Student');
+        $('#student-id').val(s.id);
+        $('#f-name').val(s.name);
+        $('#f-email').val(s.email);
+        $('#f-course').val(s.course);
+        $('#f-grade').val(s.grade);
+        $('#f-fees-paid').val(s.fees_paid);
+        $('#f-total-fees').val(s.total_fees);
+        $('#modal-errors').hide();
+        $('#student-modal').addClass('show');
+    });
+}
+
+function closeModal() {
+    $('#student-modal').removeClass('show');
+}
+
+// Save (Create/Update)
+function saveStudent() {
+    const id   = $('#student-id').val();
+    const data = {
+        action:      id ? 'update' : 'create',
+        id:          id,
+        name:        $('#f-name').val(),
+        email:       $('#f-email').val(),
+        course:      $('#f-course').val(),
+        grade:       $('#f-grade').val(),
+        fees_paid:   $('#f-fees-paid').val(),
+        total_fees:  $('#f-total-fees').val(),
+    };
+
+    $('#modal-save-btn').prop('disabled', true).html('<div class="spinner" style="width:16px;height:16px;margin:0 auto"></div>');
+
+    $.post(API.student, data, function(res) {
+        $('#modal-save-btn').prop('disabled', false).html('<i class="bi bi-check-lg"></i> Save Student');
+
+        if (res.errors) {
+            let errHtml = '<div style="background:#ef444420;border:1px solid var(--danger);border-radius:10px;padding:12px">';
+            res.errors.forEach(e => errHtml += `<div style="font-size:0.85rem;color:var(--danger)">⚠️ ${e}</div>`);
+            errHtml += '</div>';
+            $('#modal-errors').html(errHtml).show();
+            return;
+        }
+
+        if (res.success) {
+            toast(res.message, 'success');
+            closeModal();
+            loadStudents();
+            loadDashboard();
+        } else {
+            toast(res.message || 'Error!', 'error');
+        }
+    });
+}
+
+// Delete Student
+function deleteStudent(id, name) {
+    if (!confirm(`"${name}" ko delete karna chahte ho? Yeh wapas nahi aayega!`)) return;
+
+    $.post(API.student, { action: 'delete', id: id }, function(res) {
+        if (res.success) {
+            toast(res.message, 'success');
+            loadStudents();
+            loadDashboard();
+        } else {
+            toast(res.message, 'error');
+        }
+    });
+}
+
+// =============================================
+// 💰 PAYMENT - POLYMORPHISM DEMO
+// =============================================
+function loadStudentDropdown() {
+    $.get(API.student, { action: 'get_all' }, function(res) {
+        if (!res.success) return;
+        let opts = '<option value="">-- Student choose karo --</option>';
+        res.data.forEach(s => {
+            opts += `<option value="${s.id}">${s.name} (${s.course})</option>`;
+        });
+        $('#pay-student-id').html(opts);
+    });
+}
+
+function setPayStudent(id) {
+    setTimeout(() => $('#pay-student-id').val(id), 300);
+}
+
+function selectMethod(method, el) {
+    document.querySelectorAll('.payment-method-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    $('#selected-method').val(method);
+}
+
+function processPayment() {
+    const studentId = $('#pay-student-id').val();
+    const amount    = $('#pay-amount').val();
+    const method    = $('#selected-method').val();
+
+    if (!studentId) { toast('Student select karo!', 'error'); return; }
+    if (!amount || amount < 100) { toast('Valid amount daalo (min ₹100)!', 'error'); return; }
+
+    $('#pay-btn').prop('disabled', true).html('<div class="spinner" style="width:16px;height:16px;display:inline-block;vertical-align:middle"></div> Processing...');
+
+    $.post(API.payment, {
+        action:     'process',
+        student_id: studentId,
+        amount:     amount,
+        method:     method
+    }, function(res) {
+        $('#pay-btn').prop('disabled', false).html('<i class="bi bi-shield-check"></i> Process Payment');
+
+        if (res.success) {
+            const icons = { upi:'📱', card:'💳', cash:'💵', netbanking:'🏦' };
+            toast(`${icons[method]||'✅'} Payment successful! Ref: ${res.reference || '#'+res.payment_id}`, 'success');
+            $('#pay-amount').val('');
+            loadPaymentHistory();
+            loadDashboard();
+        } else {
+            toast(res.message || 'Payment fail!', 'error');
+        }
+    });
+}
+
+function loadPaymentHistory() {
+    $.get(API.student, { action: 'get_all' }, function(res) {
+        if (!res.success) return;
+        const students = {};
+        res.data.forEach(s => students[s.id] = s.name);
+
+        // Load all payments via each student... simplified: use first student or show all
+        // For demo, load payments of all students using AJAX
+        let allPaymentsHtml = '';
+        const methodIcons = { upi:'📱', card:'💳', cash:'💵', netbanking:'🏦' };
+
+        // Simulate showing recent - in real app have a get_all_payments endpoint
+        res.data.forEach(s => {
+            if (s.payment_count > 0) {
+                allPaymentsHtml += `
+                <tr>
+                    <td style="font-size:0.85rem"><strong>${esc(s.name)}</strong></td>
+                    <td><span class="method-badge method-upi">Multi</span></td>
+                    <td style="font-family:'JetBrains Mono';font-size:0.85rem">₹${formatNum(s.fees_paid)}</td>
+                    <td style="font-size:0.8rem;color:var(--text-muted)">—</td>
+                </tr>`;
+            }
+        });
+
+        if (!allPaymentsHtml) {
+            allPaymentsHtml = '<tr class="loading-row"><td colspan="4"><div class="empty-state"><i class="bi bi-clock-history"></i><br>Koi payment nahi</div></td></tr>';
+        }
+
+        $('#payment-history-tbody').html(allPaymentsHtml);
+    });
+}
+
+// =============================================
+// 🎓 OOPS CONCEPT DISPLAY
+// =============================================
+const concepts = {
+    encapsulation: {
+        title: '🔒 Encapsulation - Data ko band karo',
+        explanation: `<strong>Kya hai?</strong> Data aur uske functions ek saath band karna. Private variables ko bahar se directly change nahi kar sakte.<br><br>
+<strong>Is project mein:</strong> BaseModel mein <code style="color:var(--accent)">$conn</code> private hai - bahar se access nahi. Student ka <code style="color:var(--accent)">validate()</code> private hai - sirf class ke andar call hoti hai.`,
+        code: `class BaseModel {
+    // 🔒 PRIVATE - Bahar se access NAHI
+    private $conn;
+
+    // 🔒 PRIVATE - Sirf is class mein use hoga
+    private function validate(array $data): array {
+        $errors = [];
+        if (empty($data['name'])) {
+            $errors[] = 'Name required!';
+        }
+        // Validation logic hidden hai
+        return $errors;
+    }
+
+    // ✅ PUBLIC - Ye access kar sakte hain
+    public function create(array $data): array {
+        // ❌ $this->conn = "hacked"; // ERROR!
+        // ✅ Private method internally call ho sakti
+        $errors = $this->validate($data);
+        // ...
+    }
+}`
+    },
+    abstraction: {
+        title: '🎭 Abstraction - Complexity chhupaao',
+        explanation: `<strong>Kya hai?</strong> User ko sirf zaroori cheez dikhao. Complex logic andar hide karo.<br><br>
+<strong>Is project mein:</strong> Tum sirf <code style="color:var(--accent)">$student->create($data)</code> call karte ho. Andar ka SQL, validation, error handling - sab hidden hai! ATM jaisa - button dabao, kaam ho jaata hai.`,
+        code: `// 🎭 ABSTRACT CLASS - Direct use nahi ho sakti
+abstract class Payment extends BaseModel {
+
+    // ✅ Abstract method = MUST implement karo
+    // User ko pata nahi kaise kaam karta hai andar
+    abstract public function processPayment(
+        int $studentId,
+        float $amount
+    ): array;
+
+    abstract public function generateReceipt(
+        array $data
+    ): string;
+}
+
+// ✅ User sirf ye karta hai:
+$payment = PaymentFactory::create('upi', $conn);
+$result  = $payment->processPayment(1, 5000);
+// Andar UPI API, validation - sab hidden!`
+    },
+    inheritance: {
+        title: '🔗 Inheritance - Parent ka code free lo',
+        explanation: `<strong>Kya hai?</strong> Child class parent ke sare features use kar sakti hai. Code reuse!<br><br>
+<strong>Is project mein:</strong> <code style="color:var(--accent)">Student</code> aur <code style="color:var(--accent)">Payment</code> dono <code style="color:var(--accent)">BaseModel</code> extend karte hain. <code style="color:var(--success)">getAll(), getById(), delete(), count()</code> - ye methods likhne nahi pade! FREE mili hain.`,
+        code: `// 👴 PARENT CLASS
+class BaseModel {
+    // getAll()   ✅ FREE
+    // getById()  ✅ FREE
+    // delete()   ✅ FREE
+    // count()    ✅ FREE
+    // search()   ✅ FREE
+}
+
+// 👦 CHILD CLASS - Student
+class Student extends BaseModel {
+    protected $table = 'students';
+
+    // Sirf Student-specific methods likhne pade:
+    public function create(array $data): array { /* ... */ }
+    public function update(int $id, array $data): array { /* ... */ }
+    public function getStats(): array { /* ... */ }
+
+    // getAll(), getById(), delete() FREE milti hain!
+    // Student::getAll() → SELECT * FROM students ✅
+}
+
+// 👦 CHILD CLASS - Payment bhi!
+class UPIPayment extends Payment {
+    // getStudentPayments() FREE → BaseModel se
+    // savePayment() FREE → Payment se
+    // Sirf processPayment() likhna pada
+}`
+    },
+    polymorphism: {
+        title: '🎨 Polymorphism - Same naam, alag kaam',
+        explanation: `<strong>Kya hai?</strong> Ek hi function naam - alag alag behavior. Payment method tab decide hota hai jab run ho raha hota hai.<br><br>
+<strong>Is project mein:</strong> <code style="color:var(--accent)">processPayment()</code> - UPI, Card, Cash teen alag classes mein. Par call karne wale ko nahi pata kaunsa class hai. Factory decide karti hai!`,
+        code: `// 🎨 POLYMORPHISM - Same naam, alag behavior
+class UPIPayment extends Payment {
+    public function processPayment($id, $amount): array {
+        $ref = 'UPI-' . uniqid();
+        // 📱 UPI specific: instant, mobile
+        return $this->savePayment($id, $amount, 'upi', $ref);
+    }
+}
+
+class CardPayment extends Payment {
+    public function processPayment($id, $amount): array {
+        $fee = $amount * 0.02; // 💳 Card: 2% fee
+        $ref = 'CARD-' . uniqid();
+        return $this->savePayment($id, $amount, 'card', $ref);
+    }
+}
+
+class CashPayment extends Payment {
+    public function processPayment($id, $amount): array {
+        $ref = 'CASH-' . date('YmdHis'); // 💵 Cash: manual
+        return $this->savePayment($id, $amount, 'cash', $ref);
+    }
+}
+
+// ✅ MAGIC - Ek hi line, alag behavior!
+$method = $_POST['method']; // 'upi' / 'card' / 'cash'
+$pay = PaymentFactory::create($method, $conn);
+$pay->processPayment($studentId, $amount); // 🎉`
+    }
+};
+
+function showConcept(name) {
+    // Update active item
+    document.querySelectorAll('.concept-item').forEach(c => c.classList.remove('active'));
+    document.getElementById('ci-' + name.substring(0,5))?.classList.add('active');
+
+    const c = concepts[name];
+    if (!c) return;
+    $('#concept-title').text(c.title);
+    $('#concept-explanation').html(c.explanation);
+    $('#concept-code').text(c.code);
+}
+
+// =============================================
+// 🛠️ UTILITIES
+// =============================================
+function toast(msg, type = 'info') {
+    const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+    const id = 'toast-' + Date.now();
+    const html = `
+    <div class="oops-toast ${type}" id="${id}">
+        <span class="toast-icon">${icons[type]}</span>
+        <span class="toast-msg">${msg}</span>
+    </div>`;
+    $('#toast-container').append(html);
+    setTimeout(() => $(`#${id}`).remove(), 3500);
+}
+
+function formatNum(n) {
+    return parseFloat(n || 0).toLocaleString('en-IN');
+}
+
+function esc(str) {
+    return String(str || '')
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;');
+}
+
+// =============================================
+// 🚀 INIT - Page load pe chalao
+// =============================================
+$(document).ready(function() {
+    // Dashboard load karo
+    loadDashboard();
+
+    // Search on type
+    let searchTimer;
+    $('#search-input').on('input', function() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(loadStudents, 400);
+    });
+
+    // Grade filter
+    $('#filter-grade').on('change', loadStudents);
+
+    // Modal close on overlay click
+    $('#student-modal').on('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    // Enter key in form
+    $('#f-name, #f-email, #f-course').on('keypress', function(e) {
+        if (e.which === 13) saveStudent();
+    });
+
+    console.log('🎓 OOPS PHP Project loaded!');
+    console.log('📚 4 Pillars: Encapsulation, Abstraction, Inheritance, Polymorphism');
+});
+</script>
+
+</body>
+</html>
